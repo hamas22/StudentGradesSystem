@@ -1,0 +1,13 @@
+/Users/Level 4/PL-3/StudentGradesSystem/Core/bin/Debug/net11.0/StudentGradesSystem.Core.deps.json
+/Users/Level 4/PL-3/StudentGradesSystem/Core/bin/Debug/net11.0/StudentGradesSystem.Core.dll
+/Users/Level 4/PL-3/StudentGradesSystem/Core/bin/Debug/net11.0/StudentGradesSystem.Core.pdb
+/Users/Level 4/PL-3/StudentGradesSystem/Core/obj/Debug/net11.0/StudentGradesSystem.Core.fsproj.AssemblyReference.cache
+/Users/Level 4/PL-3/StudentGradesSystem/Core/obj/Debug/net11.0/StudentGradesSystem.Core.AssemblyInfoInputs.cache
+/Users/Level 4/PL-3/StudentGradesSystem/Core/obj/Debug/net11.0/StudentGradesSystem.Core.AssemblyInfo.fs
+/Users/Level 4/PL-3/StudentGradesSystem/Core/obj/Debug/net11.0/StudentGradesSystem.Core.fsproj.CoreCompileInputs.cache
+/Users/Level 4/PL-3/StudentGradesSystem/Core/obj/Debug/net11.0/StudentGradesSystem.Core.sourcelink.json
+/Users/Level 4/PL-3/StudentGradesSystem/Core/obj/Debug/net11.0/StudentGradesSystem.Core.dll
+/Users/Level 4/PL-3/StudentGradesSystem/Core/obj/Debug/net11.0/refint/StudentGradesSystem.Core.dll
+/Users/Level 4/PL-3/StudentGradesSystem/Core/obj/Debug/net11.0/StudentGradesSystem.Core.pdb
+/Users/Level 4/PL-3/StudentGradesSystem/Core/obj/Debug/net11.0/ref/StudentGradesSystem.Core.dll
+/Users/Level 4/PL-3/StudentGradesSystem/Core/obj/Debug/net11.0/StudentG.E255A08E.Up2Date

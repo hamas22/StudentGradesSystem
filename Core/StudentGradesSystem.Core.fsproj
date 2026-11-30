@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net11.0</TargetFramework></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Student.fs" />
+    <Compile Include="User.fs" />
+    <Compile Include="StudentService.fs" />
+    <Compile Include="GradeService.fs" />
+    <Compile Include="StatisticsService.fs" />
+  </ItemGroup>
+</Project>

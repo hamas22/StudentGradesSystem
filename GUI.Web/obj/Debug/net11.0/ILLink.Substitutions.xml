@@ -1,0 +1,14 @@
+<linker>
+  <assembly fullname="StudentGradesSystem.GUI.Web">
+    <resource name="FSharpSignatureData.StudentGradesSystem.GUI.Web" action="remove"></resource>
+    <resource name="FSharpSignatureCompressedData.StudentGradesSystem.GUI.Web" action="remove"></resource>
+    <resource name="FSharpSignatureDataB.StudentGradesSystem.GUI.Web" action="remove"></resource>
+    <resource name="FSharpSignatureCompressedDataB.StudentGradesSystem.GUI.Web" action="remove"></resource>
+    <resource name="FSharpSignatureInfo.StudentGradesSystem.GUI.Web" action="remove"></resource>
+    <resource name="FSharpOptimizationData.StudentGradesSystem.GUI.Web" action="remove"></resource>
+    <resource name="FSharpOptimizationCompressedData.StudentGradesSystem.GUI.Web" action="remove"></resource>
+    <resource name="FSharpOptimizationDataB.StudentGradesSystem.GUI.Web" action="remove"></resource>
+    <resource name="FSharpOptimizationCompressedDataB.StudentGradesSystem.GUI.Web" action="remove"></resource>
+    <resource name="FSharpOptimizationInfo.StudentGradesSystem.GUI.Web" action="remove"></resource>
+  </assembly>
+</linker>

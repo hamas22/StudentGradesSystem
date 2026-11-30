@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "W0Y6cuTBQAg=",
+  "success": true,
+  "projectFilePath": "/Users/Level 4/PL-3/StudentGradesSystem/GUI.Web/StudentGradesSystem.GUI.Web.fsproj",
+  "expectedPackageFiles": [
+    "/Users/hmastulibgmail.com/.nuget/packages/fsharp.core/11.0.101/fsharp.core.11.0.101.nupkg.sha512"
+  ],
+  "logs": []
+}

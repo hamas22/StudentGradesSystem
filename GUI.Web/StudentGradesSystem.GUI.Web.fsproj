@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/StudentGradesSystem.Core.fsproj" />
+    <Compile Include="Program.fs" />
+    <EmbeddedResource Include="index.html" LogicalName="StudentGradesSystem.Index.html" />
+  </ItemGroup>
+</Project>
