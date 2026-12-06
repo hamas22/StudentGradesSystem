@@ -46,3 +46,15 @@ module GradeService =
 
 
     // pass or fail based on 50% of degeree
+    let isPassingAverage (grades: float list) : bool option =
+        calculateAverage grades |> Option.map (fun avg -> avg >= 50.0)
+
+    let checkStudentStatus (id: int) (students: Student list) : Result<string, string> =
+        match students |> List.tryFind (fun s -> s.Id = id) with
+        | None -> Error "Student not found."
+        | Some student ->
+            match calculateAverage student.Grades with
+            | None -> Error "No grades recorded for student."
+            | Some avg ->
+                if avg >= 50.0 then Ok $"Passed (Average: {avg:F1}%%)"
+                else Ok $"Failed (Average: {avg:F1}%%)" 
