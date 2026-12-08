@@ -6,5 +6,6 @@
     <Compile Include="StudentService.fs" />
     <Compile Include="GradeService.fs" />
     <Compile Include="StatisticsService.fs" />
+    <Compile Include="ReportService.fs" />
   </ItemGroup>
 </Project>
