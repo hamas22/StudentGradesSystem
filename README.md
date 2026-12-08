@@ -60,6 +60,12 @@ Keep the terminal open while using the application. Press `Ctrl+C` to stop the s
 
 For subsequent launches, only the `dotnet run` command is normally needed; it restores and builds as necessary.
 
+### Run the unit tests
+
+```bash
+dotnet test Tests/StudentGradesSystem.Tests.fsproj
+```
+
 ## 4. Demo login credentials
 
 | Role | Username | Password | Permissions |
@@ -76,6 +82,21 @@ For subsequent launches, only the `dotnet run` command is normally needed; it re
 - Persistent JSON storage.
 - Students may be added without grades; ungraded students are excluded from pass/fail counts.
 - Passing threshold: student average of 50 or higher.
+- Class results report: letter grade for every student, class ranking (equal averages share a rank), grade distribution, filters (passed, at risk, failed, no grades, follow-up, by letter) and CSV download of the rows shown. Admins and viewers can both read it.
+
+### Letter grades and status
+
+| Average | Letter | Status |
+| --- | --- | --- |
+| 85 – 100 | A | Passed |
+| 75 – 84.99 | B | Passed |
+| 65 – 74.99 | C | Passed |
+| 60 – 64.99 | D | Passed |
+| 50 – 59.99 | D | At Risk (passed, but close to the pass mark) |
+| below 50 | F | Failed |
+| no grades | — | No Grades (not ranked) |
+
+Report API: `GET /api/report?filter=all` and `GET /api/report.csv?filter=all`. Filters: `all`, `passed`, `atrisk`, `failed`, `nogrades`, `followup`, `a` to `f`.
 
 ## 6. Project structure
 
@@ -86,11 +107,15 @@ Core/
     StudentService.fs
     GradeService.fs
     StatisticsService.fs
+    ReportService.fs
     StudentGradesSystem.Core.fsproj
 GUI.Web/
     Program.fs
     index.html
     StudentGradesSystem.GUI.Web.fsproj
+Tests/
+    Tests.fs
+    StudentGradesSystem.Tests.fsproj
 global.json                    # SDK configuration, if included
 README.md
 ```

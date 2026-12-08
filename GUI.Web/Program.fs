@@ -144,7 +144,43 @@ app.MapPost("/api/students/{id:int}/grades", Func<HttpContext, int, GradeRequest
 app.MapPut("/api/students/{id:int}/grades", Func<HttpContext, int, GradeRequest, IResult>(fun ctx id dto ->
     withAdmin ctx (fun () -> GradeService.editGrade id dto.Number dto.Grade students |> apply))) |> ignore
 
-app.MapPost("/api/save", Func<HttpContext, IResult>(fun ctx ->
+// Class results report: letter grades, ranking, filters and distribution.
+// Viewers can read it too ("Viewer: read-only access to grades and reports").
+let reportRowDto (row: ReportRow) =
+    {| rank = row.Rank |> Option.toNullable
+       id = row.Student.Id
+       name = row.Student.Name
+       average = row.Average |> Option.toNullable
+       letter = row.Letter |> Option.map ReportService.letterText |> Option.toObj
+       status = ReportService.statusText row.Status |}
+
+let withFilter (filterText: string) (action: ReportFilter -> IResult) =
+    match ReportService.parseFilter filterText with
+    | Some filter -> action filter
+    | None -> Results.BadRequest("Unknown report filter.")
+
+app.MapGet("/api/report", Func<HttpContext, string, IResult>(fun ctx filter ->
+    withUser ctx (fun () -> withFilter filter (fun f ->
+        lock gate (fun () ->
+            let all = ReportService.build students
+            let rows = all |> List.filter (ReportService.predicate f)
+            let count status = all |> List.filter (fun r -> r.Status = status) |> List.length
+            Results.Ok(
+                {| rows = rows |> List.map reportRowDto |> List.toArray
+                   distribution =
+                       ReportService.distribution all
+                       |> List.map (fun (letter, n) -> {| letter = ReportService.letterText letter; count = n |})
+                       |> List.toArray
+                   counts = {| passed = count Passed; atRisk = count AtRisk; failed = count Failed; noGrades = count NoGrades |} |})))))) |> ignore
+
+app.MapGet("/api/report.csv", Func<HttpContext, string, IResult>(fun ctx filter ->
+    withUser ctx (fun () -> withFilter filter (fun f ->
+        let csv = lock gate (fun () -> ReportService.report f students |> ReportService.toCsv)
+        // UTF-8 BOM so Excel shows Arabic names correctly.
+        let bytes = Array.append (Text.Encoding.UTF8.GetPreamble()) (Text.Encoding.UTF8.GetBytes csv)
+        Results.File(bytes, "text/csv; charset=utf-8", "class-report.csv"))))) |> ignore
+
+app.MapPost("/api/save",Func<HttpContext, IResult>(fun ctx ->
     withAdmin ctx (fun () -> persist students))) |> ignore
 
 printfn "Student Grades Management System - Web GUI"

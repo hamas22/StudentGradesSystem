@@ -1697,6 +1697,34 @@ tr.selected-row td {
     }
 }
 
+
+/* =========================================
+   CLASS RESULTS REPORT
+   ========================================= */
+.report-toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }
+.report-toolbar label { font-size: 13px; font-weight: 700; color: #2b4540; }
+.report-toolbar select {
+    background: #ffffff; border: 1.5px solid #d5e5e0; border-radius: var(--radius-full);
+    padding: 9px 16px; font-size: 13.5px; color: #0f2924;
+}
+.report-counts { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.report-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
+.grade-dist { background: #f8fbfa; border: 1.5px solid #d5e5e0; border-radius: 20px; padding: 18px; }
+.grade-dist h3 { font-size: 13.5px; font-weight: 700; color: #2b4540; margin-bottom: 14px; }
+.dist-row { display: grid; grid-template-columns: 22px 1fr 28px; gap: 10px; align-items: center; margin-bottom: 10px; font-size: 13px; font-weight: 700; color: #2b4540; }
+.dist-track { background: #e2edea; border-radius: 999px; height: 12px; overflow: hidden; }
+.dist-fill { height: 100%; border-radius: 999px; background: #10b981; transition: width 0.5s ease; }
+.dist-fill.letter-D { background: #ffbe38; }
+.dist-fill.letter-F { background: #f43f5e; }
+.dist-count { text-align: right; color: #5b756f; }
+.badge.risk { background: #fff8e7; color: #b7791f; border: 1px solid #fde7b0; }
+.badge.risk::before { background: #ffbe38; }
+.badge.none { background: #f1f5f4; color: #5b756f; border: 1px solid #dde7e4; }
+.badge.none::before { background: #9fb3ae; }
+.letter-pill { display: inline-block; min-width: 28px; text-align: center; padding: 3px 8px; border-radius: 8px; font-weight: 800; background: #eef8f5; color: #0d5c46; }
+.letter-pill.letter-F { background: #feecef; color: #e11d48; }
+@media (max-width: 1280px) { .report-layout { grid-template-columns: 1fr; } }
+#reportPanel .table-wrap { overflow-x: auto; }
 </style>
 </head>
 
@@ -2136,6 +2164,55 @@ tr.selected-row td {
             <div style="display:none;" id="legendFailedRate">0%</div>
             <svg style="display:none;"><circle id="progressCirclePassed"></circle></svg>
         </section>
+
+        <!-- Class Results Report: letter grades, ranking, filters, CSV download -->
+        <section class="panel" id="reportPanel">
+            <div class="panel-header">
+                <h2>Class Results Report</h2>
+                <span id="reportCountBadge" class="panel-header-badge">0 Students</span>
+            </div>
+
+            <div class="report-toolbar">
+                <label for="reportFilter">Show</label>
+                <select id="reportFilter" onchange="loadReport()">
+                    <option value="all">All students</option>
+                    <option value="followup">Needs follow-up (At Risk + Failed)</option>
+                    <option value="passed">Passed</option>
+                    <option value="atrisk">At Risk (50 - 59.99)</option>
+                    <option value="failed">Failed</option>
+                    <option value="nogrades">No grades yet</option>
+                    <option value="a">Letter A (85+)</option>
+                    <option value="b">Letter B (75 - 84.99)</option>
+                    <option value="c">Letter C (65 - 74.99)</option>
+                    <option value="d">Letter D (50 - 64.99)</option>
+                    <option value="f">Letter F (below 50)</option>
+                </select>
+                <button class="btn-reload" type="button" onclick="downloadReport()" title="Download the rows shown as CSV">Download CSV</button>
+                <div class="report-counts" id="reportCounts"></div>
+            </div>
+
+            <div class="report-layout">
+                <div class="grade-dist">
+                    <h3>Grade Distribution</h3>
+                    <div id="gradeDistribution"></div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>ID</th>
+                                <th>Student Name</th>
+                                <th>Average</th>
+                                <th>Letter</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportRows"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
     </main>
 </section>
 
@@ -2314,6 +2391,47 @@ async function loadStudents() {
     const data = await api("/api/students");
     students = data.students;
     renderTable(); renderStats(data.stats);
+    await loadReport();
+}
+
+const statusBadgeClass = {"Passed": "", "At Risk": "risk", "Failed": "fail", "No Grades": "none"};
+
+async function loadReport() {
+    const filter = $("reportFilter").value;
+    try {
+        const data = await api("/api/report?filter=" + encodeURIComponent(filter));
+        renderReport(data);
+    } catch (e) { showMessage(e.message, true); }
+}
+
+function renderReport(data) {
+    $("reportRows").innerHTML = data.rows.map(r => `<tr>
+            <td><strong>${r.rank ?? "—"}</strong></td>
+            <td>#${r.id}</td>
+            <td>${escapeHtml(r.name)}</td>
+            <td><strong>${r.average === null ? "N/A" : Number(r.average).toFixed(2)}</strong></td>
+            <td>${r.letter ? `<span class="letter-pill letter-${r.letter}">${r.letter}</span>` : "—"}</td>
+            <td><span class="badge ${statusBadgeClass[r.status] ?? ""}">${r.status}</span></td>
+        </tr>`).join("") || `<tr><td colspan="6">No students match this filter.</td></tr>`;
+
+    const max = Math.max(1, ...data.distribution.map(d => d.count));
+    $("gradeDistribution").innerHTML = data.distribution.map(d => `<div class="dist-row">
+            <span>${d.letter}</span>
+            <div class="dist-track"><div class="dist-fill letter-${d.letter}" style="width:${d.count * 100 / max}%"></div></div>
+            <span class="dist-count">${d.count}</span>
+        </div>`).join("");
+
+    const c = data.counts;
+    $("reportCounts").innerHTML =
+        `<span class="badge">${c.passed} Passed</span>` +
+        `<span class="badge risk">${c.atRisk} At Risk</span>` +
+        `<span class="badge fail">${c.failed} Failed</span>` +
+        `<span class="badge none">${c.noGrades} No Grades</span>`;
+    $("reportCountBadge").textContent = `${data.rows.length} Students`;
+}
+
+function downloadReport() {
+    window.location.href = "/api/report.csv?filter=" + encodeURIComponent($("reportFilter").value);
 }
 
 async function reloadStudents() {
