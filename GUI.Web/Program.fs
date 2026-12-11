@@ -116,7 +116,26 @@ app.MapPost("/api/login", Func<HttpContext, LoginRequest, IResult>(fun ctx reque
 
 app.MapPost("/api/logout", Func<HttpContext, IResult>(fun ctx ->
     ctx.Session.Clear()
-    Results.NoContent())) |> ignore
+    Results.NoContent()
+)) |> ignore
+
+app.MapGet("/api/students/search", Func<HttpContext, string, IResult>(fun ctx name ->
+    withUser ctx (fun () ->
+        lock gate (fun () ->
+            let matches = StudentService.searchStudents name students
+            let rows =
+                matches
+                |> List.map (fun s ->
+                    {| id = s.Id
+                       name = s.Name
+                       grades = List.toArray s.Grades
+                       average = nullableAverage s.Grades |})
+                |> List.toArray
+
+            Results.Ok(rows)
+        )
+    )
+)) |> ignore
 
 app.MapGet("/api/students", Func<HttpContext, IResult>(fun ctx ->
     withUser ctx (fun () -> lock gate (fun () -> Results.Ok(snapshot ()))))) |> ignore
