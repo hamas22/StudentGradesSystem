@@ -16,3 +16,31 @@ module StudentService =
         else Ok (students |> List.filter (fun s -> s.Id <> id))
 
     let find id students = students |> List.tryFind (fun s -> s.Id = id)
+
+    let searchStudents (query: string) (students: Student list) =
+        if System.String.IsNullOrWhiteSpace query then
+            []
+        else
+            let text = query.Trim()
+            let parsedAverage =
+                match System.Double.TryParse(
+                    text,
+                    System.Globalization.NumberStyles.Any,
+                    System.Globalization.CultureInfo.InvariantCulture
+                ) with
+                | true, value -> Some value
+                | _ -> None
+
+            students
+            |> List.filter (fun s ->
+                let nameMatches =
+                    s.Name.Contains(text, System.StringComparison.OrdinalIgnoreCase)
+
+                let averageMatches =
+                    match parsedAverage, s.Grades with
+                    | Some target, (_ :: _) ->
+                        abs (List.average s.Grades - target) < 0.01
+                    | _ -> false
+
+                nameMatches || averageMatches)
+
