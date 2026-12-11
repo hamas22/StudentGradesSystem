@@ -2445,7 +2445,17 @@ function escapeHtml(value) {
 
 function renderTable() {
     const query = $("search").value.trim().toLowerCase();
-    const filtered = (students || []).filter(s => String(s.id).includes(query) || s.name.toLowerCase().includes(query));
+    const filtered = (students || []).filter(s => {
+    const matchesId = String(s.id).includes(query);
+    const matchesName = s.name.toLowerCase().includes(query);
+    const matchesAverage =
+        s.average !== null &&
+        Number(s.average).toFixed(2).includes(query);
+    const matchesGrades =
+        (s.grades || []).some(grade => String(grade).includes(query));
+
+    return matchesId || matchesName || matchesAverage || matchesGrades;
+});
     $("studentRows").innerHTML = filtered.map(s => {
         const isPassed = s.average !== null && s.average >= 50;
         const label = s.average === null ? "Ungraded" : (isPassed ? "Passed" : "Failed");
