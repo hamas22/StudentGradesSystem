@@ -131,6 +131,7 @@ module ReportService =
         let safe = if value.Length > 0 && "=+-@".Contains(value.[0]) then "'" + value else value
         if safe.IndexOfAny([| ','; '"'; '\n'; '\r' |]) >= 0 then "\"" + safe.Replace("\"", "\"\"") + "\""
         else safe
+        
 
     let toCsv (rows: ReportRow list) : string =
         let header = "Rank,ID,Name,Grades,Average,Letter,Status"
