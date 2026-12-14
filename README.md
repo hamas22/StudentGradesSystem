@@ -163,3 +163,4 @@ Back up existing data before replacing it. Do not run multiple application insta
 This project is intended for local academic demonstrations. Demo credentials are hardcoded in the original F# Core; do not expose the application publicly or use real sensitive student records without additional security measures.
 
 The web project is designed to run on both Windows and macOS. Startup was observed on macOS, but Windows execution has not been independently verified. Each team member should verify their own environment with the build and run commands above.
+
