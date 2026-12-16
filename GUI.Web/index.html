@@ -2106,7 +2106,7 @@
                                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                 <circle cx="12" cy="7" r="4"></circle>
                             </svg>
-                            <input class="field" id="username" required placeholder="Username / Email">
+                            <input class="field" id="username" required placeholder="Username / Email" autocomplete="off">
                         </div>
                     </div>
 
@@ -2117,7 +2117,7 @@
                                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                                 <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                             </svg>
-                            <input class="field" id="password" type="password" required placeholder="Password">
+                            <input class="field" id="password" type="password" required placeholder="Password" autocomplete="off">
                             <button type="button" class="toggle-pwd-btn" onclick="togglePasswordVisibility()"
                                 title="Show/Hide Password">
                                 <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none"
@@ -2264,7 +2264,7 @@
             <div class="topbar">
                 <div class="topbar-left">
                     <h1>Dashboard</h1>
-                    <div class="topbar-subtitle">Welcome back, Administrator! </div>
+                    <div class="topbar-subtitle" id="welcomeSubtitle">Welcome back!</div>
                     <span class="role" id="roleLabel" style="display:none;">Logged in</span>
                 </div>
 
@@ -3305,6 +3305,9 @@
                 showMessage(e.message, true);
             }
         }
+
+        // Start with the fields matching the selected tab (Viewer).
+        switchLoginRole(currentLoginRole);
 
     </script>
 
